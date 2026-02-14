@@ -32,10 +32,12 @@ __pycache__/
 .env.production.local
 .env*.local
 
-# Database
+# Database and logs
 *.db
 *.sqlite3
 backend/totp_app.db
+*.log
+backend/backend.log
 
 # OS files
 .DS_Store
