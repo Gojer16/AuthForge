@@ -1,0 +1,14 @@
+import { QRScanner } from '../components/QRScanner/QRScanner';
+
+export const QRClone = () => {
+  return (
+    <div>
+      <h1 className="text-2xl font-bold text-gray-900 mb-6">QR Code Cloner</h1>
+      <p className="text-gray-600 mb-6">
+        Mini Project #4: Decode QR codes and extract TOTP secrets.
+        This demonstrates the security risk of sharing QR codes.
+      </p>
+      <QRScanner />
+    </div>
+  );
+};
