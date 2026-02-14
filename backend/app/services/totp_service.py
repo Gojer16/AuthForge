@@ -20,17 +20,20 @@ from app.core.exceptions import (
 
 class TOTPService:
     """
-    Mini Project #1: TOTP Generator
-    Generates TOTP codes compatible with Google Authenticator
+    Core logic for Time-based One-Time Password (TOTP) operations.
+    Implements RFC 6238 compatibility for use with Google Authenticator and similar apps.
     """
 
     @staticmethod
     def generate_code(secret: str) -> Tuple[str, int, int]:
         """
-        Generate a TOTP code from a Base32 secret
+        Generates a 6-digit TOTP code based on a Base32 secret key.
+        
+        Args:
+            secret: Base32 encoded secret key.
 
         Returns:
-            Tuple of (code, expires_at_timestamp, remaining_seconds)
+            A tuple containing (code, unix_timestamp_of_expiration, seconds_remaining_in_window).
         """
         totp = pyotp.TOTP(secret)
         code = totp.now()
@@ -49,16 +52,15 @@ class TOTPService:
         code: str, secret: str, window: int = 1
     ) -> Tuple[bool, Optional[int]]:
         """
-        Mini Project #2: TOTP Verifier
-        Verify a TOTP code within a time window
-
+        Validates a provided TOTP code against a secret key within a specific time window.
+        
         Args:
-            code: The 6-digit code to verify
-            secret: Base32 encoded secret
-            window: Number of time steps to check before/after current (default: 1)
+            code: The 6-digit string provided by the user.
+            secret: Base32 encoded secret key.
+            window: Tolerance window (steps before/after) to account for network/clock lag.
 
         Returns:
-            Tuple of (is_valid, window_used)
+            A tuple containing (is_valid_boolean, integer_offset_used_if_valid).
         """
         totp = pyotp.TOTP(secret)
 
@@ -83,15 +85,15 @@ class TOTPService:
     @staticmethod
     def detect_clock_drift(codes: List[str], secret: str) -> Tuple[bool, int, int]:
         """
-        Mini Project #5: Clock Sync Detector
-        Detect if user's clock is desynchronized
-
+        Analyzes a sequence of codes to determine if the user's device clock has drifted
+        relative to the server.
+        
         Args:
-            codes: List of consecutive TOTP codes (minimum 2)
-            secret: Base32 encoded secret
+            codes: A list of at least 2 consecutive TOTP codes.
+            secret: Base32 encoded secret key.
 
         Returns:
-            Tuple of (drift_detected, offset_seconds, adjusted_window)
+            A tuple containing (drift_detected, offset_in_seconds, suggested_window_size).
         """
         if len(codes) < 2:
             raise InsufficientCodesError(
@@ -134,13 +136,14 @@ class TOTPService:
 
 class QRService:
     """
-    Mini Project #4: QR Cloner
-    Handles QR code generation and decoding
+    Utilities for generating and processing QR codes containing TOTP provisioning URIs.
     """
 
     @staticmethod
     def generate_qr_code(provisioning_uri: str) -> str:
-        """Generate QR code as base64 encoded image"""
+        """
+        Encodes a provisioning URI into a base64 string representing a PNG image.
+        """
         qr = qrcode.QRCode(
             version=1,
             error_correction=qrcode.constants.ERROR_CORRECT_L,
@@ -162,13 +165,8 @@ class QRService:
     @staticmethod
     def decode_qr_code(image_data: str) -> dict:
         """
-        Decode QR code from base64 image and extract TOTP parameters
-
-        Args:
-            image_data: Base64 encoded image data
-
-        Returns:
-            Dictionary with extracted TOTP parameters
+        Extracts TOTP parameters from a base64 encoded QR code image.
+        (Note: Requires 'pyzbar' or similar for full implementation).
         """
         try:
             # Remove data URL prefix if present
@@ -197,10 +195,9 @@ class QRService:
     @staticmethod
     def parse_provisioning_uri(uri: str) -> dict:
         """
-        Parse otpauth:// URI and extract parameters
-
-        Example URI:
-        otpauth://totp/GitHub:user@example.com?secret=XXX&issuer=GitHub
+        Deconstructs a standard 'otpauth://' URI into its component parameters.
+        
+        Example: otpauth://totp/Issuer:Account?secret=XXX&issuer=Issuer
         """
         try:
             parsed = urlparse(uri)
@@ -242,30 +239,29 @@ class QRService:
     def generate_provisioning_uri(
         secret: str, account_name: str, issuer: Optional[str] = None
     ) -> str:
-        """Generate otpauth:// provisioning URI"""
+        """Creates a standard 'otpauth://' URI for device provisioning."""
         totp = pyotp.TOTP(secret)
         return totp.provisioning_uri(name=account_name, issuer_name=issuer)
 
 
 class AuthService:
     """
-    Mini Project #3: Login System with 2FA
-    Handles user authentication and 2FA setup
+    Security-focused service for managing 2FA secrets and initial validations.
     """
 
     @staticmethod
     def generate_2fa_secret() -> str:
-        """Generate a new random Base32 secret for 2FA"""
+        """Creates a cryptographically secure random Base32 secret."""
         return pyotp.random_base32()
 
     @staticmethod
     def verify_2fa_code(secret: str, code: str) -> bool:
-        """Verify a 2FA code against a secret"""
+        """Performs a strict verification of a 2FA code (no window tolerance)."""
         totp = pyotp.TOTP(secret)
         return totp.verify(code)
 
     @staticmethod
     def get_current_2fa_code(secret: str) -> str:
-        """Get current 2FA code (for testing)"""
+        """Returns the current valid code for a given secret (primarily for debugging)."""
         totp = pyotp.TOTP(secret)
         return totp.now()
