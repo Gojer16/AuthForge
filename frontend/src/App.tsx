@@ -1,6 +1,7 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import { Layout } from './components/Layout/Layout';
 import { Home } from './pages/Home';
+import { HowItWorks } from './pages/HowItWorks';
 import { Login } from './pages/Login';
 import { Register } from './pages/Register';
 import { Profile } from './pages/Profile';
@@ -18,6 +19,7 @@ function App() {
       <Layout>
         <Routes>
           <Route path="/" element={<Home />} />
+          <Route path="/how-it-works" element={<HowItWorks />} />
           <Route path="/verify" element={<TOTPVerifyPage />} />
           <Route path="/qr-scanner" element={<QRClone />} />
           <Route path="/clock-sync" element={<ClockSync />} />
