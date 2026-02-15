@@ -43,33 +43,8 @@ export const Home = () => {
         <Shield className="w-16 h-16 text-gray-300 mx-auto mb-4" />
         <h2 className="text-xl font-bold text-gray-900 mb-2 font-sans">Welcome to CopyGoogleAuth</h2>
         <p className="text-gray-600 mb-6 font-sans">
-          A complete TOTP authenticator implementation with all 5 mini-projects
+          Secure TOTP authentication for your accounts
         </p>
-        <div className="bg-white dark:bg-secondary rounded-lg shadow-md p-6 text-left border border-gray-100 dark:border-primary">
-          <h3 className="font-bold text-gray-900 dark:text-text mb-3 font-sans">Key Features:</h3>
-          <ul className="space-y-2 text-sm text-gray-600 dark:text-gray-400 font-sans">
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-cyber-green rounded-full"></span>
-              Generate TOTP codes (Mini Project #1)
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-cyber-blue rounded-full"></span>
-              Verify codes with time windows (Mini Project #2)
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-cyber-purple rounded-full"></span>
-              Login system with 2FA (Mini Project #3)
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-cyber-pink rounded-full"></span>
-              QR code decoder/cloner (Mini Project #4)
-            </li>
-            <li className="flex items-center gap-2">
-              <span className="w-2 h-2 bg-cyber-red rounded-full"></span>
-              Clock sync detection (Mini Project #5)
-            </li>
-          </ul>
-        </div>
         <div className="mt-6 p-4 bg-primary rounded-lg border border-cyber-blue/30 shadow-lg shadow-cyber-blue/10">
           <div className="flex items-center gap-2 text-cyber-blue">
             <Lock className="w-5 h-5 animate-pulse" />
